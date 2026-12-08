@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 
 ### Security
 
+- **`serde_json` 1.0.154 → 1.0.157 in `Cargo.lock`** to clear [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) (deserializing `RawValue` from a map skips JSON validation), [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html) (parsing a `Value` from untrusted input can overflow the stack) and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html) (a `bool` map key can produce a non-UTF-8 error message). All three were published on 2026-12-06 and are fixed in 1.0.157. `serde_json` ships in the binary: batless uses it to load the JSON config file and to compact its own JSON output for NDJSON. They failed the required `Security Audit` check, first seen on #253.
+- **`rustix` 1.1.4 → 1.1.6 in `Cargo.lock`** for [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486.html) (xattr functions mark unwritten bytes as initialized when given a zero-length buffer). It's informational ("unsound") and test-only: `rustix` comes in only through the `tempfile` dev-dependency.
 - **`anyhow` 1.0.102 → 1.0.104 in `Cargo.lock`** to clear [RUSTSEC-2026-0190](https://rustsec.org/advisories/RUSTSEC-2026-0190.html) (unsoundness in `Error::downcast_mut`, fixed in 1.0.103). It doesn't affect batless: `anyhow` comes in only through the `wit-bindgen` wasm toolchain and isn't compiled into any build (`cargo tree -i anyhow --target all` is empty). The update stops `cargo audit` and OSV scanners from flagging the lockfile. The advisory has no GHSA alias, so Dependabot never raised an alert for it.
 
 ## [0.7.3] - 2026-10-09
