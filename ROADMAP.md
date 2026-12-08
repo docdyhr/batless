@@ -22,6 +22,7 @@ Scope follows real usage, not speculation. The v0.7.0 scope reduction ([Option A
 | **v0.7.1** | Oct 2026 | Maintenance — MSRV corrected to 1.88.0, non-recursive `--mode=index` directory walk, dependency updates |
 | **v0.7.2** | Oct 2026 | Packaging — stripped release binaries (~1.5MiB), 33-file crate allowlist, test suite passes from the published crate |
 | **v0.7.3** | Oct 2026 | Release tooling — GitHub release notes now carry the full CHANGELOG section; no code changes |
+| **v0.7.4** | Dec 2026 | Security — `Cargo.lock` dependency bumps clearing RUSTSEC-2026-0649/0650/0659 (serde_json), 2026-0190 (anyhow), 2026-0486 (rustix); no code changes |
 
 ---
 
