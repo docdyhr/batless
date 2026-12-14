@@ -19,7 +19,7 @@ cargo run -- src/main.rs                                  # smoke
 - Never page, prompt or wait for input, and never add syntax highlighting. `--mode` takes exactly
   `plain`, `json` and `index`.
 - `--pattern`, `--list` and `--range` exist only to exit 1 with a pointer to grep, find or sed.
-  Keep them that way.
+  Keep them that way (#57, closed as not planned).
 - These features were removed for lack of use, so don't bring them back: AI profiles, token
   estimation, tree-sitter/AST parsing, streaming/chunking, content hashing, JSON schema
   validation and summary mode.

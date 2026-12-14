@@ -347,7 +347,7 @@ batless --generate-completions power-shell >> $PROFILE
 - `--mode <MODE>` — Output mode: `plain` (default), `json`, `index`
 - `--plain` — Plain text output (equivalent to `--mode=plain`, also used for PAGER compatibility)
 - `--mode=json` — Structured JSON output
-- `--mode=index` — Machine-readable symbol table (kind, name, line range, visibility); pass a directory to walk it and emit one NDJSON line per file (hidden directories and symlinks are skipped; an unreadable file emits `{"file", "error"}`)
+- `--mode=index` — Machine-readable symbol table (kind, name, start line, visibility); pass a directory to walk it and emit one NDJSON line per file (hidden directories and symlinks are skipped; a file that fails to read, such as a binary, emits `{"file": …, "error": …}`)
 
 ### Limiting Output
 
@@ -412,7 +412,7 @@ When using `--mode=index`, the output includes:
 ### Utility
 
 - `--list-languages` — Show all supported languages
-- `--config <PATH>` — Configuration file path (defaults to auto-discovery of `.batlessrc`/`batless.toml`)
+- `--config <PATH>` — Configuration file path: `.toml` is read as TOML, anything else as JSON (defaults to auto-discovery of `.batlessrc`/`batless.toml`)
 - `--debug` — Enable debug mode with detailed processing information
 - `--generate-completions <SHELL>` — Generate shell completions (`bash`, `zsh`, `fish`, `power-shell`)
 - `--version` — Show version information
