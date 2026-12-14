@@ -1,4 +1,4 @@
-//! Integration tests that verify documented CLAUDE.md examples work correctly
+//! Integration tests that verify documented README.md examples work correctly
 //! These tests prevent documentation drift by testing actual documented commands
 
 use std::io::Write;
