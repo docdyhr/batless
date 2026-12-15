@@ -23,7 +23,6 @@ BATLESS_BIN="$PROJECT_ROOT/target/release/batless"
 
 # Test files
 TEST_FILE_SMALL="$PROJECT_ROOT/src/main.rs"
-TEST_FILE_MEDIUM="$PROJECT_ROOT/src/lib.rs"
 
 # Function to print test results
 print_result() {
