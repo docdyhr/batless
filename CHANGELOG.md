@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Removed
+
+- Removed unused internal code (dead-code sweep): `TEST_FILE_MEDIUM` in `scripts/test_pager_compatibility.sh` and the unused `defaultdict` import in `scripts/batless-stats`. No behaviour changes.
+
 ### Documentation
 
 - **Agent instructions trimmed to `AGENTS.md`**: the 313-line `CLAUDE.md` restated the README's CLI reference. `AGENTS.md` (27 lines) now holds the build, test and lint commands and the scope boundaries, and `CLAUDE.md` is the single line `@AGENTS.md`. Facts that only `CLAUDE.md` had, each checked against the binary, moved to the README: `-n`/`-b` work without `--plain`, `syntax_errors` is always empty, the truncation marker text, the per-language `visibility` values and directory-walk skips.
