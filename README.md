@@ -99,9 +99,9 @@ batless --mode=index src/main.rs
 # Multi-file symbol index — walk a directory, one NDJSON line per file
 batless --mode=index src/ | jq -c 'select(.symbol_count > 0) | {file, symbol_count}'
 
-# Line numbers (cat -n / cat -b compatible — requires --plain or --mode=plain)
-batless -n --plain file.py
-batless -b --plain file.py
+# Line numbers (cat -n / cat -b compatible; plain mode only)
+batless -n file.py
+batless -b file.py
 
 # Limit output
 batless --max-lines=50 large-file.py
@@ -182,6 +182,7 @@ batless --version-json
 - 🔍 **Searching code**: Use `grep`, `rg` (ripgrep), or `ag` (silver searcher)
 - 📝 **Editing files**: Use your favorite editor
 - 📊 **Complex analysis**: Use language-specific tools (pylint, rust-analyzer, etc.)
+- 🤖 **AI assistants with built-in file tools** (`Read`, `Grep`, `Glob`): use those; reach for batless for `--mode=index`, `--mode=json` or a capped preview
 
 ### Our Philosophy
 
@@ -346,17 +347,18 @@ batless --generate-completions power-shell >> $PROFILE
 - `--mode <MODE>` — Output mode: `plain` (default), `json`, `index`
 - `--plain` — Plain text output (equivalent to `--mode=plain`, also used for PAGER compatibility)
 - `--mode=json` — Structured JSON output
-- `--mode=index` — Machine-readable symbol table (kind, name, line range, visibility); pass a directory to walk it and emit one NDJSON line per file
+- `--mode=index` — Machine-readable symbol table (kind, name, start line, visibility); pass a directory to walk it and emit one NDJSON line per file (hidden directories and symlinks are skipped; a file that fails to read, such as a binary, emits `{"file": …, "error": …}`)
 
 ### Limiting Output
 
 - `--max-lines <N>` — Limit output to N lines
 - `--max-bytes <N>` — Limit output to N bytes
+- Plain mode ends a truncated read with `// Output truncated after N lines` (or `bytes`); JSON sets the `truncated*` fields instead
 
 ### Display Options
 
-- `-n, --number` — Show line numbers (`cat -n` compatibility; requires `--plain`/`--mode=plain`)
-- `-b, --number-nonblank` — Number non-blank lines only (`cat -b` compatibility; requires `--plain`/`--mode=plain`)
+- `-n, --number` — Show line numbers (`cat -n` compatibility; plain mode only, ignored in json/index)
+- `-b, --number-nonblank` — Number non-blank lines only (`cat -b` compatibility; plain mode only, ignored in json/index)
 - `--language <LANG>` — Force specific language detection
 - `--color <MODE>` — Color control: `auto` (default), `always`, `never`
 - `--strip-ansi` — Strip ANSI escape codes from output
@@ -386,7 +388,7 @@ When using `--mode=json`, the output includes:
 | `truncated_by_lines` | boolean | Whether truncation was due to `--max-lines` |
 | `truncated_by_bytes` | boolean | Whether truncation was due to `--max-bytes` |
 | `encoding` | string | Detected encoding |
-| `syntax_errors` | array | Encoding/processing errors encountered, if any |
+| `syntax_errors` | array | Always empty: reserved, no syntax validation runs |
 | `compression_ratio` | number\|null | original/stripped line ratio (present only with `--strip-comments`/`--strip-blank-lines`) |
 
 When using `--mode=index`, the output includes:
@@ -403,14 +405,14 @@ When using `--mode=index`, the output includes:
 | `symbols[].line_start` | integer | 1-based start line |
 | `symbols[].line_end` | integer (key omitted if unset) | 1-based end line; the field exists in the schema but the current regex/heuristic extractor never populates it, so the key is always omitted from the JSON object today, not present as `null` |
 | `symbols[].signature` | string | Declaration line, trimmed |
-| `symbols[].visibility` | string\|null | `pub`, `private`, `export`, `local`, depending on language |
+| `symbols[].visibility` | string (key omitted if unset) | `pub`/`private` (Rust), `export`/`local` (JS/TS); omitted for other languages |
 | `total_lines` | integer | Line count |
 | `total_bytes` | integer | File size in bytes |
 
 ### Utility
 
 - `--list-languages` — Show all supported languages
-- `--config <PATH>` — Configuration file path (defaults to auto-discovery of `.batlessrc`/`batless.toml`)
+- `--config <PATH>` — Configuration file path: `.toml` is read as TOML, anything else as JSON (defaults to auto-discovery of `.batlessrc`/`batless.toml`)
 - `--debug` — Enable debug mode with detailed processing information
 - `--generate-completions <SHELL>` — Generate shell completions (`bash`, `zsh`, `fish`, `power-shell`)
 - `--version` — Show version information
