@@ -139,15 +139,17 @@ fn test_number_nonblank_with_plain() {
 
 #[test]
 fn test_number_nonblank_default_mode() {
-    let file = create_test_file("line1\n\nline3\n", ".txt");
+    let file = create_test_file("first\n \n\n\t\nlast\n", ".txt");
 
     // README documents `batless -b file` without --plain
     let output = run_batless(&["-b", file.path().to_str().unwrap()]);
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
 
-    // The blank line is skipped, so line3 is numbered 2
-    assert!(stdout.contains("     2\tline3"), "got: {stdout}");
+    assert_eq!(
+        stdout,
+        "     1\tfirst\n     2\t \n\n     3\t\t\n     4\tlast\n"
+    );
 }
 
 #[test]
