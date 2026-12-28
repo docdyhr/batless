@@ -192,7 +192,7 @@ impl FileProcessor {
     /// Reads stdin line-by-line with a BufReader, enforcing max_lines and
     /// max_bytes limits incrementally to avoid unbounded memory usage.
     pub fn process_stdin(config: &BatlessConfig) -> BatlessResult<FileInfo> {
-        use std::io::{stdin, BufRead, BufReader};
+        use std::io::{stdin, BufReader};
 
         let reader = BufReader::new(stdin());
         let mut lines = Vec::new();
@@ -200,7 +200,7 @@ impl FileProcessor {
         let mut truncated_by_lines = false;
         let mut truncated_by_bytes = false;
 
-        for line_result in reader.lines() {
+        for line_result in Self::read_lines(reader, config.show_line_numbers_nonblank) {
             if lines.len() >= config.max_lines {
                 truncated_by_lines = true;
                 break;
@@ -245,6 +245,28 @@ impl FileProcessor {
         );
 
         Ok(Self::apply_post_processing(file_info, config))
+    }
+
+    fn read_lines(
+        mut reader: impl BufRead,
+        preserve_cr: bool,
+    ) -> impl Iterator<Item = std::io::Result<String>> {
+        std::iter::from_fn(move || {
+            let mut line = String::new();
+            match reader.read_line(&mut line) {
+                Ok(0) => None,
+                Ok(_) => {
+                    if line.ends_with('\n') {
+                        line.pop();
+                        if !preserve_cr && line.ends_with('\r') {
+                            line.pop();
+                        }
+                    }
+                    Some(Ok(line))
+                }
+                Err(error) => Some(Err(error)),
+            }
+        })
     }
 
     /// Detect file encoding
@@ -320,7 +342,7 @@ impl FileProcessor {
         let mut truncated_by_lines = false;
         let mut truncated_by_bytes = false;
 
-        for line_result in reader.lines() {
+        for line_result in Self::read_lines(reader, config.show_line_numbers_nonblank) {
             if lines.len() >= config.max_lines {
                 truncated_by_lines = true;
                 break;
