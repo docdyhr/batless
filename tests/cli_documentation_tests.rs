@@ -139,15 +139,63 @@ fn test_number_nonblank_with_plain() {
 
 #[test]
 fn test_number_nonblank_default_mode() {
-    let file = create_test_file("line1\n\nline3\n", ".txt");
+    let file = create_test_file("first\n \n\n\t\nlast\n", ".txt");
+    let config = create_test_file("{}", ".json");
 
     // README documents `batless -b file` without --plain
-    let output = run_batless(&["-b", file.path().to_str().unwrap()]);
+    let output = run_batless(&[
+        "--config",
+        config.path().to_str().unwrap(),
+        "-b",
+        file.path().to_str().unwrap(),
+    ]);
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
 
-    // The blank line is skipped, so line3 is numbered 2
-    assert!(stdout.contains("     2\tline3"), "got: {stdout}");
+    assert_eq!(
+        stdout,
+        "     1\tfirst\n     2\t \n\n     3\t\t\n     4\tlast\n"
+    );
+}
+
+#[test]
+fn test_number_nonblank_crlf() {
+    let input = "first\r\n\r\n\nlast\r\n";
+    let expected = "     1\tfirst\r\n     2\t\r\n\n     3\tlast\r\n";
+    let file = create_test_file(input, ".txt");
+    let config = create_test_file("{}", ".json");
+    let args = ["--config", config.path().to_str().unwrap(), "-b"];
+    let output = run_batless(&[args[0], args[1], args[2], file.path().to_str().unwrap()]);
+    assert!(output.status.success());
+    assert_eq!(output.stdout, expected.as_bytes());
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_batless"))
+        .args(args)
+        .arg("-")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    assert_eq!(output.stdout, expected.as_bytes());
+
+    let output = run_batless(&[
+        args[0],
+        args[1],
+        args[2],
+        "--mode=json",
+        file.path().to_str().unwrap(),
+    ]);
+    assert!(output.status.success());
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["lines"], serde_json::json!(["first", "", "", "last"]));
 }
 
 #[test]

@@ -21,7 +21,7 @@ impl Formatter for PlainFormatter {
 
             for line in &file_info.lines {
                 if config.show_line_numbers_nonblank {
-                    if line.trim().is_empty() {
+                    if line.is_empty() {
                         result.push(line.clone());
                     } else {
                         result.push(format!("{line_number:6}\t{line}"));

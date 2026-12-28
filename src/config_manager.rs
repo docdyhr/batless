@@ -342,8 +342,10 @@ impl ConfigManager {
         if self.args.number {
             self.config = std::mem::take(&mut self.config).with_show_line_numbers(true);
         }
-        if self.args.number_nonblank {
-            self.config = std::mem::take(&mut self.config).with_show_line_numbers_nonblank(true);
+        if self.output_mode != OutputMode::Plain {
+            self.config.show_line_numbers_nonblank = false;
+        } else if self.args.number_nonblank {
+            self.config.show_line_numbers_nonblank = true;
         }
     }
 
